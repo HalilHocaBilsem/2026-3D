@@ -59,7 +59,11 @@ public class Car : MonoBehaviour
         TekerDondur(RL, RLG);
         TekerDondur(RR, RRG);
         //ses
-        SesCalici.pitch = Mathf.Clamp(FR.rpm / 5000f, 0.8f, 5.0f);
+        if (SesCalici != null)
+        {
+            SesCalici.pitch = Mathf.Clamp(FR.rpm / 5000f, 0.8f, 5.0f);
+        }
+
     }
 
     void TekerDondur(WheelCollider col, GameObject tr)
