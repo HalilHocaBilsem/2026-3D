@@ -1,53 +1,73 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-//Bir arabayı hareket ettirmek için kullanılır.
-
-
 public class Car : MonoBehaviour
 {
-    public WheelCollider FL;
-    public WheelCollider FR;
-   public GameObject BL, BR;
-   
 
-    float tekerlekDonusAcisi = 0;
+    public WheelCollider RL, RR, FL, FR;
+    public GameObject RLG, RRG, FLG, FRG;
+
+    public float motorGuc = 1000f;
+    public float frenGuc = 3000f;
+
+    float direksiyonDonusu = 0;
+    float direksiyonHiz = 10;
+
+    AudioSource SesCalici;
+    void Start()
+    {
+        SesCalici = GetComponent<AudioSource>();
+    }
     void Update()
     {
-        float tork = 0;
-        float direksiyon = 0;
-        if(Input.GetKey(KeyCode.W))
-        { 
-            tork = 380;
-        }
-        if(Input.GetKey(KeyCode.S))
+        //direksiyon
+        if (Input.GetKey(KeyCode.A))
         {
-            tork = -380;
+            direksiyonDonusu -= direksiyonHiz * Time.deltaTime;
         }
-
-        if (Input.GetKey(KeyCode.D))
+        else if (Input.GetKey(KeyCode.D))
         {
-            direksiyon = 45;
+            direksiyonDonusu += direksiyonHiz * Time.deltaTime;
         }
-        else if (Input.GetKey(KeyCode.A))
+        else
         {
-            direksiyon = -45;
+            direksiyonDonusu = 0;
         }
 
+        direksiyonDonusu = UnityEngine.Mathf.Clamp(direksiyonDonusu, -30, 30);
 
-        FL.motorTorque = FR.motorTorque = tork;
-        FL.steerAngle = FR.steerAngle = direksiyon;
+        //gaz
+        if (Input.GetKey(KeyCode.W))
+        {
+            FL.motorTorque = FR.motorTorque = motorGuc;
+        }
+        else if (Input.GetKey(KeyCode.S))
+        {
+            FL.motorTorque = FR.motorTorque = motorGuc / -2;
+        }
+        else
+        {
+            FL.motorTorque = FR.motorTorque = 0;
+        }
 
+        FL.steerAngle = FR.steerAngle = direksiyonDonusu;
 
-        tekerlekDonusAcisi += FL.rpm * 6 * Time.deltaTime;
+        TekerDondur(FL, FLG);
+        TekerDondur(FR, FRG);
+        TekerDondur(RL, RLG);
+        TekerDondur(RR, RRG);
+        //ses
+        SesCalici.pitch = Mathf.Clamp(FR.rpm / 5000f, 0.8f, 5.0f);
+    }
 
-        Quaternion yeniRotasyon = Quaternion.Euler(tekerlekDonusAcisi, FR.steerAngle, 0);
-
-        FL.gameObject.transform.localRotation = FR.gameObject.transform.localRotation = yeniRotasyon;
-
-
-        BL.transform.localRotation= BR.transform.localRotation=Quaternion.Euler(tekerlekDonusAcisi,0,0);
-
+    void TekerDondur(WheelCollider col, GameObject tr)
+    {
+        Vector3 konum;
+        Quaternion donus;
+        col.GetWorldPose(out konum, out donus);
+        tr.transform.position = konum;
+        tr.transform.rotation = donus;
     }
 }
